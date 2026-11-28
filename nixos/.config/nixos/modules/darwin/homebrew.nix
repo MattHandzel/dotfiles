@@ -93,6 +93,7 @@
       "windsurf"
       "devin-desktop"
       "wispr-flow"
+      "talon" # Talon Voice: hands-free commands; config is ~/.talon/user/community (talonhub/community git clone), 2026-11-28
       "bitwarden"
       "1password" # Redwood's org password manager (Marshall, 2026-11-04: "Use Redwood 1Pass for Redwood-related secrets")
       "1password-cli" # `op`, for `op run --env-file .env.tpl` (Redwood skill use-1password-cli)
