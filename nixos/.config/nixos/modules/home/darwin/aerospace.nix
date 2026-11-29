@@ -186,7 +186,10 @@ in {
     inner.vertical = 0
     outer.left = 0
     outer.bottom = 0
-    outer.top = 0
+    # sketchybar is topmost=off, so it needs a band windows don't tile into.
+    # The built-in's notch strip (32pt) is already off-limits to windows;
+    # external displays have no such strip, so reserve the bar's 30pt there.
+    outer.top = [{ monitor.built-in = 0 }, 30]
     outer.right = 0
 
     [exec]
