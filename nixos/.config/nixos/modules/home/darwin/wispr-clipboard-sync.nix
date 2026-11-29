@@ -32,7 +32,10 @@
       esac
       while true; do
         if [ -f "$db" ]; then
-          rows=$(sqlite3 -readonly -separator $'\x1f' "file:$db?mode=ro" \
+          # -escape off: sqlite3 >= 3.50 prints control chars as visible "^X" by
+          # default, so the char(30) placeholder arrived as literal "^^" and every
+          # line break in a pasted dictation became "^^" (2026-11-29).
+          rows=$(sqlite3 -readonly -escape off -separator $'\x1f' "file:$db?mode=ro" \
             "select timestamp, replace(coalesce(nullif(pastedText,'''), nullif(formattedText,'''), asrText, '''), char(10), char(30)) from History where timestamp > '$last' order by timestamp" 2>/dev/null || true)
           if [ -n "$rows" ]; then
             while IFS=$'\x1f' read -r ts text; do
