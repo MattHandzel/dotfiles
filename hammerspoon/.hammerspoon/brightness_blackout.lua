@@ -59,6 +59,18 @@ local function readFile(path)
   return s
 end
 
+local function writeFile(path, s)
+  local fh = io.open(path, "w")
+  if fh then fh:write(s); fh:close() end
+end
+
+-- Last DELL luminance read above 0; the restore target when a read fails.
+local LASTGOOD = HOME .. "/.local/state/brightness-blackout-lastgood"
+local function lastGood()
+  local v = tonumber((readFile(LASTGOOD) or ""):match("%d+"))
+  return (v and v > 0) and v or 100
+end
+
 -- Defensive: hs.task.new returns nil if the binary is missing, and indexing
 -- that nil inside the poll callback would kill the timer (see tick, below).
 -- m1ddc also just fails while the DELL is in standby; that is normal, and
@@ -102,10 +114,17 @@ function M.blackout()
   end
   ddc({ "get", "luminance" }, function(code, out)
     local lum = code == 0 and tonumber((out or ""):match("%d+"))
-    if lum then
-      local fh = io.open(SAVED, "w")
-      if fh then fh:write(tostring(lum)); fh:close() end
+    -- The read fails now and then (DELL waking or in standby) and can read 0
+    -- if a previous restore was lost; saving nothing then left the DELL at 0
+    -- for good (136 "luminance=nil" restores up to Oops 20261205-122540).
+    -- So always save something: the read if > 0, else the last good one.
+    if lum and lum > 0 then
+      writeFile(LASTGOOD, tostring(lum))
+    else
+      log("luminance read failed or 0 (code=%s out=%s), saving last good", tostring(code), tostring(out))
+      lum = lastGood()
     end
+    writeFile(SAVED, tostring(lum))
     ddc({ "set", "luminance", "0" })
   end)
 end
@@ -115,6 +134,7 @@ function M.restore()
   M.active = false
   removeOverlays()
   local lum = tonumber((readFile(SAVED) or ""):match("%d+"))
+  if was and not lum then lum = lastGood() end -- blacked out but nothing saved: never leave the DELL at 0
   if was or lum then log("restore (level=%s luminance=%s)", tostring(M.level), tostring(lum)) end
   if lum then
     ddc({ "set", "luminance", tostring(lum) }, function(code)
