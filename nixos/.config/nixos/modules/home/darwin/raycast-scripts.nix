@@ -395,6 +395,17 @@ in {
       ${pathPreamble}
       exec "$HOME/Obsidian/Main/scripts/matchmaker/matchmaker" status
     ''
+    // script "meal-invites" ''
+      #!/usr/bin/env bash
+      # @raycast.schemaVersion 1
+      # @raycast.title Meal Invites
+      # @raycast.mode silent
+      # @raycast.icon 🍜
+      # @raycast.packageName Vault
+      # @raycast.description This week's lunch and dinner invites: opens Claude on /meal-invites, which picks people, writes specific invites and puts them in Triage's To send queue.
+      ${pathPreamble}
+      exec "$HOME/Obsidian/Main/scripts/meal-invites/open-meal-invites.sh"
+    ''
     // script "server-claude" ''
       #!/usr/bin/env bash
       # @raycast.schemaVersion 1
